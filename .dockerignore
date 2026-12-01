@@ -16,8 +16,11 @@ tests
 docs
 *.md
 !README.md
-deploy/gar
-data
+# Привязка к корню: без слэша шаблон совпадает на любой глубине
+# и может выкинуть из образа пакет (так уже случалось с addrkit/gar).
+/deploy/gar
+/data
+/gar
 *.rar
 *.zip
 *.XML
