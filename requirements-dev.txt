@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest==8.3.4
+pytest-asyncio==0.25.0
+httpx==0.28.1
+pgserver==0.1.4        # встроенный PostgreSQL для тестов без Docker
+ruff==0.8.4

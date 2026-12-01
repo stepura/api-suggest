@@ -1,0 +1,196 @@
+# Коробка api-suggest: `docker-compose up -d --build`
+#
+# Сервисы:
+#   postgres  — данные ГАР + pg_trgm/fuzzystrmatch (поиск и опечатки)
+#   redis     — кеш подсказок на 24 часа
+#   api       — FastAPI, DaData-совместимый, порт 8000
+#   updater   — ежедневные дельты ГАР (без портов, headless)
+#   loader    — разовый загрузчик (профиль `etl`, не стартует сам)
+#   demo-data — загрузка демо-набора (профиль `demo`)
+#
+# Бюджет памяти на 4 ГБ / 2 CPU: postgres 1.5 ГБ, redis 128 МБ,
+# api 256 МБ, updater 512 МБ (пик при разборе XML). Остальное — ОС.
+name: api-suggest
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:15-bookworm
+    container_name: suggest-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-suggest}
+      POSTGRES_USER: ${POSTGRES_USER:-suggest}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-suggest}
+      # Русская морфология и быстрая сортировка — база создаётся один раз.
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+      TZ: UTC
+    command:
+      - postgres
+      - -c
+      - shared_buffers=768MB
+      - -c
+      - effective_cache_size=1536MB
+      - -c
+      - maintenance_work_mem=128MB
+      - -c
+      - work_mem=16MB
+      - -c
+      - max_connections=60
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - jit=off
+      - -c
+      - track_io_timing=off
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Схема и расширения применяются при первом старте контейнера.
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-suggest} -d ${POSTGRES_DB:-suggest}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    logging: *default-logging
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+
+  redis:
+    image: redis:7-alpine
+    container_name: suggest-redis
+    restart: unless-stopped
+    # maxmemory 96 МБ: кеш подсказок — расходник, лучше вытеснить, чем упасть.
+    command: >
+      redis-server
+      --appendonly no
+      --save ""
+      --maxmemory 96mb
+      --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    logging: *default-logging
+    deploy:
+      resources:
+        limits:
+          memory: 160M
+
+  api:
+    build:
+      context: ..
+      dockerfile: api/Dockerfile
+    image: api-suggest:latest
+    container_name: suggest-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      API_KEY: ${API_KEY:?Задайте API_KEY в .env}
+      POSTGRES_DSN: postgresql://${POSTGRES_USER:-suggest}:${POSTGRES_PASSWORD:-suggest}@postgres:5432/${POSTGRES_DB:-suggest}
+      REDIS_URL: redis://redis:6379/0
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-86400}
+      CACHE_MAX_ITEMS: ${CACHE_MAX_ITEMS:-20000}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_JSON: ${LOG_JSON:-true}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      ENABLE_DOCS: ${ENABLE_DOCS:-true}
+      POOL_MIN_SIZE: ${POOL_MIN_SIZE:-2}
+      POOL_MAX_SIZE: ${POOL_MAX_SIZE:-8}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    logging: *default-logging
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+
+  updater:
+    build:
+      context: ..
+      dockerfile: etl/Dockerfile
+    image: api-suggest-etl:latest
+    container_name: suggest-updater
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_DSN: postgresql://${POSTGRES_USER:-suggest}:${POSTGRES_PASSWORD:-suggest}@postgres:5432/${POSTGRES_DB:-suggest}
+      GAR_REGION: ${GAR_REGION:-77}
+      GAR_DIR: /data/gar
+      UPDATE_INTERVAL_SECONDS: ${UPDATE_INTERVAL_SECONDS:-86400}
+      GAR_AUTO_DOWNLOAD: ${GAR_AUTO_DOWNLOAD:-false}
+      # В офлайн-контуре поставьте false: дельты приносят на носителе.
+
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - gar_data:/data/gar
+    # В офлайн-контуре дельты приносят на носителе и кладут в /data/gar/delta:
+    # тогда поставьте GAR_AUTO_DOWNLOAD=false, и демон не будет ходить в сеть.
+    command: ["updater"]
+    logging: *default-logging
+    deploy:
+      resources:
+        limits:
+          memory: 640M
+
+  # Разовая загрузка настоящего ГАР:
+  #   docker compose --profile etl run --rm loader load
+  loader:
+    build:
+      context: ..
+      dockerfile: etl/Dockerfile
+    image: api-suggest-etl:latest
+    profiles: ["etl"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_DSN: postgresql://${POSTGRES_USER:-suggest}:${POSTGRES_PASSWORD:-suggest}@postgres:5432/${POSTGRES_DB:-suggest}
+      GAR_REGION: ${GAR_REGION:-77}
+      GAR_DIR: /data/gar
+      FIAS_BASE_URL: ${FIAS_BASE_URL:-https://fias.nalog.ru/}
+    volumes:
+      - gar_data:/data/gar
+      # Положите сюда распакованный ГАР, если скачиваете вручную:
+      # - /srv/gar/xml:/data/gar:ro
+    command: ["load"]
+    logging: *default-logging
+
+  # Демо-данные для проверки коробки без ГАР:
+  #   docker compose --profile demo run --rm demo-data
+  demo-data:
+    build:
+      context: ..
+      dockerfile: etl/Dockerfile
+    image: api-suggest-etl:latest
+    profiles: ["demo"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_DSN: postgresql://${POSTGRES_USER:-suggest}:${POSTGRES_PASSWORD:-suggest}@postgres:5432/${POSTGRES_DB:-suggest}
+      GAR_REGION: ${GAR_REGION:-77}
+    command: ["demo"]
+    logging: *default-logging
+
+volumes:
+  pgdata:
+    driver: local
+  gar_data:
+    driver: local

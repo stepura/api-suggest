@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Данные ГАР/ЕГРЮЛ — никогда в репозиторий
+data/
+*.rar
+*.zip
+*.XML
+gar/
+egrul.csv
+
+# Окружение и секреты
+.env
+.env.local
+
+# Иде
+.idea/
+.vscode/
+.DS_Store
