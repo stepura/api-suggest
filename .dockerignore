@@ -1,0 +1,27 @@
+# В контекст сборки не попадает ничего лишнего: на коробке 20 ГБ диска,
+# а ГАР-выгрузки и виртуальные окружения весят гигабайты.
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+tests
+docs
+*.md
+!README.md
+deploy/gar
+data
+*.rar
+*.zip
+*.XML
+*.xml
+.env
+.env.*
+!.env.example
