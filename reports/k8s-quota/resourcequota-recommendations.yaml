@@ -1,0 +1,1514 @@
+# ResourceQuota: рекомендации на основе средних значений Prometheus (vip_pods_avg_usage.csv)
+# Сгенерировано 1 декабря 2026. Модель расчёта описана в k8s-quota-report.pdf, раздел 6.
+#
+#   requests.cpu    на под = max(avg_cpu × 1.5, 100m);   limits.cpu    = max(avg_cpu × 3.0, 200m)
+#   requests.memory на под = max(avg_mem × 1.5, 64Mi);  limits.memory = max(avg_mem × 2.0, 128Mi)
+#   квота неймспейса = Σ по подам × 1.3 (запас на surge/HPA), округление вверх до «круглых» значений
+#   pods = ceil(pods × 1.5)
+#
+# Порядок применения: сначала выставить requests/limits в подах (иначе квота на requests не будет
+# считаться заполненной), затем применить квоту. Для инфраструктурных неймспейсов — только после
+# согласования с командой платформы (см. блок в конце файла).
+
+# ======== Бизнес-приложения (105) ========
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: address-vip-quota
+  namespace: address-vip
+spec:
+  hard:
+    pods: "18"
+    requests.cpu: 3.5
+    limits.cpu: 6.5
+    requests.memory: 2560Mi
+    limits.memory: 3328Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: aeb-consumer-ui-quota
+  namespace: aeb-consumer-ui
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 896Mi
+    limits.memory: 1280Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: aeb-lk-quota
+  namespace: aeb-lk
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 832Mi
+    limits.memory: 1280Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: apicloudru-internationcredit-quota
+  namespace: apicloudru-internationcredit
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 192Mi
+    limits.memory: 384Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: bkiexport-baltcredit-quota
+  namespace: bkiexport-baltcredit
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 128Mi
+    limits.memory: 192Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: bkiexport-internationcredit-quota
+  namespace: bkiexport-internationcredit
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 128Mi
+    limits.memory: 192Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: bkirequest-vip-quota
+  namespace: bkirequest-vip
+spec:
+  hard:
+    pods: "65"
+    requests.cpu: 6
+    limits.cpu: 12
+    requests.memory: 10752Mi
+    limits.memory: 14848Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: blacklist-rc2-quota
+  namespace: blacklist-rc2
+spec:
+  hard:
+    pods: "15"
+    requests.cpu: 2
+    limits.cpu: 4
+    requests.memory: 1792Mi
+    limits.memory: 2304Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: blacklist-vip-quota
+  namespace: blacklist-vip
+spec:
+  hard:
+    pods: "18"
+    requests.cpu: 2.5
+    limits.cpu: 5
+    requests.memory: 1792Mi
+    limits.memory: 2560Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: bpm-dopo-quota
+  namespace: bpm-dopo
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 3328Mi
+    limits.memory: 4608Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: bspb-auth-quota
+  namespace: bspb-auth
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 1536Mi
+    limits.memory: 2Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: bspb-mailing-ui-quota
+  namespace: bspb-mailing-ui
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 576Mi
+    limits.memory: 768Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: bspb-resender-quota
+  namespace: bspb-resender
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 256Mi
+    limits.memory: 320Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: bspb-rm2t2file-quota
+  namespace: bspb-rm2t2file
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 256Mi
+    limits.memory: 320Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: bspb-rmq-backup-quota
+  namespace: bspb-rmq-backup
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 256Mi
+    limits.memory: 384Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: bspb-ui-quota
+  namespace: bspb-ui
+spec:
+  hard:
+    pods: "12"
+    requests.cpu: 1.5
+    limits.cpu: 2.5
+    requests.memory: 4608Mi
+    limits.memory: 6656Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: cashiro-report-quota
+  namespace: cashiro-report
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 5Gi
+    limits.memory: 6656Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: cdc-core-vi-quota
+  namespace: cdc-core-vi
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 128Mi
+    limits.memory: 192Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: consumer-aeb-quota
+  namespace: consumer-aeb
+spec:
+  hard:
+    pods: "15"
+    requests.cpu: 2.5
+    limits.cpu: 5
+    requests.memory: 2304Mi
+    limits.memory: 3Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: consumer-aeb-dashboard-quota
+  namespace: consumer-aeb-dashboard
+spec:
+  hard:
+    pods: "174"
+    requests.cpu: 17
+    limits.cpu: 34
+    requests.memory: 11776Mi
+    limits.memory: 20Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: consumer-dash-quota
+  namespace: consumer-dash
+spec:
+  hard:
+    pods: "15"
+    requests.cpu: 3
+    limits.cpu: 5.5
+    requests.memory: 1792Mi
+    limits.memory: 2304Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: consumer-inter-quota
+  namespace: consumer-inter
+spec:
+  hard:
+    pods: "15"
+    requests.cpu: 3
+    limits.cpu: 6
+    requests.memory: 2560Mi
+    limits.memory: 3584Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: consumer-inter-dashboard-quota
+  namespace: consumer-inter-dashboard
+spec:
+  hard:
+    pods: "17"
+    requests.cpu: 3.5
+    limits.cpu: 6.5
+    requests.memory: 1792Mi
+    limits.memory: 2560Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: consumer-kamkombank-quota
+  namespace: consumer-kamkombank
+spec:
+  hard:
+    pods: "15"
+    requests.cpu: 2.5
+    limits.cpu: 4.5
+    requests.memory: 2304Mi
+    limits.memory: 3Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: consumer-ui-quota
+  namespace: consumer-ui
+spec:
+  hard:
+    pods: "12"
+    requests.cpu: 1.5
+    limits.cpu: 2.5
+    requests.memory: 1536Mi
+    limits.memory: 2Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: consumer-vip-quota
+  namespace: consumer-vip
+spec:
+  hard:
+    pods: "12"
+    requests.cpu: 1.5
+    limits.cpu: 2.5
+    requests.memory: 1536Mi
+    limits.memory: 2Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: cooldown-vip-quota
+  namespace: cooldown-vip
+spec:
+  hard:
+    pods: "12"
+    requests.cpu: 1.5
+    limits.cpu: 2.5
+    requests.memory: 1536Mi
+    limits.memory: 2Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: core-kamkombank-quota
+  namespace: core-kamkombank
+spec:
+  hard:
+    pods: "6"
+    requests.cpu: 3.5
+    limits.cpu: 7
+    requests.memory: 24Gi
+    limits.memory: 32Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: core-report-vip-quota
+  namespace: core-report-vip
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 12800Mi
+    limits.memory: 17Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: core-russkiedengi-quota
+  namespace: core-russkiedengi
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 2Gi
+    limits.memory: 2816Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: core-vi-quota
+  namespace: core-vi
+spec:
+  hard:
+    pods: "8"
+    requests.cpu: 4
+    limits.cpu: 7.5
+    requests.memory: 7680Mi
+    limits.memory: 10Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: core-vip-quota
+  namespace: core-vip
+spec:
+  hard:
+    pods: "12"
+    requests.cpu: 7.5
+    limits.cpu: 15
+    requests.memory: 8704Mi
+    limits.memory: 11776Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: cre-internationcredit-quota
+  namespace: cre-internationcredit
+spec:
+  hard:
+    pods: "15"
+    requests.cpu: 4
+    limits.cpu: 7.5
+    requests.memory: 2816Mi
+    limits.memory: 3840Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: cre-vip-quota
+  namespace: cre-vip
+spec:
+  hard:
+    pods: "29"
+    requests.cpu: 2.5
+    limits.cpu: 5
+    requests.memory: 6Gi
+    limits.memory: 8704Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: cust-dopo-adapter-dopo-quota
+  namespace: cust-dopo-adapter-dopo
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 256Mi
+    limits.memory: 512Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: cust-kamkombank-adapter-quota
+  namespace: cust-kamkombank-adapter
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 192Mi
+    limits.memory: 256Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: damia-kamkombank-quota
+  namespace: damia-kamkombank
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 192Mi
+    limits.memory: 384Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: dashboard-vip-quota
+  namespace: dashboard-vip
+spec:
+  hard:
+    pods: "15"
+    requests.cpu: 3.5
+    limits.cpu: 6.5
+    requests.memory: 1792Mi
+    limits.memory: 2304Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: dopo-auth-quota
+  namespace: dopo-auth
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 960Mi
+    limits.memory: 1280Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: dopo-consumer-ui-quota
+  namespace: dopo-consumer-ui
+spec:
+  hard:
+    pods: "9"
+    requests.cpu: 1
+    limits.cpu: 2
+    requests.memory: 1280Mi
+    limits.memory: 1536Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: dopo-lk-quota
+  namespace: dopo-lk
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 832Mi
+    limits.memory: 1280Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: dopo-resender-quota
+  namespace: dopo-resender
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 256Mi
+    limits.memory: 384Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: dopo-scoring-relay-quota
+  namespace: dopo-scoring-relay
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 256Mi
+    limits.memory: 512Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: dopo-ui-quota
+  namespace: dopo-ui
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 2304Mi
+    limits.memory: 3Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: fes-baltcredit-quota
+  namespace: fes-baltcredit
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 128Mi
+    limits.memory: 192Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: fes-internationcredit-quota
+  namespace: fes-internationcredit
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 128Mi
+    limits.memory: 192Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: fs-sammit-quota
+  namespace: fs-sammit
+spec:
+  hard:
+    pods: "8"
+    requests.cpu: 2.5
+    limits.cpu: 4.5
+    requests.memory: 1536Mi
+    limits.memory: 2Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: fs-vip-quota
+  namespace: fs-vip
+spec:
+  hard:
+    pods: "41"
+    requests.cpu: 8.5
+    limits.cpu: 17
+    requests.memory: 5632Mi
+    limits.memory: 7680Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: goodmoney-auth-quota
+  namespace: goodmoney-auth
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 4Gi
+    limits.memory: 5632Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: goodmoney-ui-quota
+  namespace: goodmoney-ui
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 768Mi
+    limits.memory: 1Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: imrezerv-auth-quota
+  namespace: imrezerv-auth
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 1536Mi
+    limits.memory: 2Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: infosphere-kamkombank-quota
+  namespace: infosphere-kamkombank
+spec:
+  hard:
+    pods: "9"
+    requests.cpu: 1.5
+    limits.cpu: 3
+    requests.memory: 1Gi
+    limits.memory: 1536Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: infosphere-vi-quota
+  namespace: infosphere-vi
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 128Mi
+    limits.memory: 192Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: inter-consumer-ui-quota
+  namespace: inter-consumer-ui
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 448Mi
+    limits.memory: 640Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: inter-mailing-ui-quota
+  namespace: inter-mailing-ui
+spec:
+  hard:
+    pods: "8"
+    requests.cpu: 750m
+    limits.cpu: 1.5
+    requests.memory: 896Mi
+    limits.memory: 1280Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: internationcredit-lk-quota
+  namespace: internationcredit-lk
+spec:
+  hard:
+    pods: "17"
+    requests.cpu: 2
+    limits.cpu: 3.5
+    requests.memory: 2816Mi
+    limits.memory: 3840Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: kamkom-mailing-ui-quota
+  namespace: kamkom-mailing-ui
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 448Mi
+    limits.memory: 640Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: kamkombank-auth-quota
+  namespace: kamkombank-auth
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 6Gi
+    limits.memory: 8Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: kamkombank-bpm-quota
+  namespace: kamkombank-bpm
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 2.5
+    limits.cpu: 5
+    requests.memory: 4608Mi
+    limits.memory: 6Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: kamkombank-entrypoint-quota
+  namespace: kamkombank-entrypoint
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 256Mi
+    limits.memory: 320Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: kamkombank-kafka2kafka-quota
+  namespace: kamkombank-kafka2kafka
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 750m
+    limits.cpu: 1.5
+    requests.memory: 128Mi
+    limits.memory: 192Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: kamkombank-rmq-resender-quota
+  namespace: kamkombank-rmq-resender
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 256Mi
+    limits.memory: 320Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: kamkombank-scoring-relay-quota
+  namespace: kamkombank-scoring-relay
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 256Mi
+    limits.memory: 512Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: kamkombank-ui-quota
+  namespace: kamkombank-ui
+spec:
+  hard:
+    pods: "6"
+    requests.cpu: 3.5
+    limits.cpu: 7
+    requests.memory: 4Gi
+    limits.memory: 5632Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: kyc-kamkombank-quota
+  namespace: kyc-kamkombank
+spec:
+  hard:
+    pods: "56"
+    requests.cpu: 100
+    limits.cpu: 195
+    requests.memory: 10752Mi
+    limits.memory: 14Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: kyc-vip-quota
+  namespace: kyc-vip
+spec:
+  hard:
+    pods: "23"
+    requests.cpu: 3.5
+    limits.cpu: 7
+    requests.memory: 2304Mi
+    limits.memory: 3Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: lambda-kamkombank-quota
+  namespace: lambda-kamkombank
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 192Mi
+    limits.memory: 256Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: lanister-card-quota
+  namespace: lanister-card
+spec:
+  hard:
+    pods: "45"
+    requests.cpu: 4
+    limits.cpu: 8
+    requests.memory: 3328Mi
+    limits.memory: 5632Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: lanister-kamkombank-quota
+  namespace: lanister-kamkombank
+spec:
+  hard:
+    pods: "18"
+    requests.cpu: 2.5
+    limits.cpu: 4.5
+    requests.memory: 1792Mi
+    limits.memory: 2560Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: lanister-vip-quota
+  namespace: lanister-vip
+spec:
+  hard:
+    pods: "17"
+    requests.cpu: 2.5
+    limits.cpu: 5
+    requests.memory: 1792Mi
+    limits.memory: 2560Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: lk-kamkombank-quota
+  namespace: lk-kamkombank
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 960Mi
+    limits.memory: 1280Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: luna-ui-quota
+  namespace: luna-ui
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 768Mi
+    limits.memory: 1280Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: mailing-baltcredit-quota
+  namespace: mailing-baltcredit
+spec:
+  hard:
+    pods: "12"
+    requests.cpu: 3.5
+    limits.cpu: 6.5
+    requests.memory: 1536Mi
+    limits.memory: 2304Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: mailing-inter-quota
+  namespace: mailing-inter
+spec:
+  hard:
+    pods: "17"
+    requests.cpu: 3.5
+    limits.cpu: 6.5
+    requests.memory: 2Gi
+    limits.memory: 2816Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: mailing-kamkombank-quota
+  namespace: mailing-kamkombank
+spec:
+  hard:
+    pods: "59"
+    requests.cpu: 7
+    limits.cpu: 14
+    requests.memory: 7680Mi
+    limits.memory: 10Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: mailing-vip-quota
+  namespace: mailing-vip
+spec:
+  hard:
+    pods: "24"
+    requests.cpu: 4.5
+    limits.cpu: 8.5
+    requests.memory: 3Gi
+    limits.memory: 4Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: mrcash-auth-quota
+  namespace: mrcash-auth
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 832Mi
+    limits.memory: 1280Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: mrcash-ui-quota
+  namespace: mrcash-ui
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 1280Mi
+    limits.memory: 1792Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: n8n-kamkombank-quota
+  namespace: n8n-kamkombank
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 384Mi
+    limits.memory: 512Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: nebus-auth-quota
+  namespace: nebus-auth
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 1280Mi
+    limits.memory: 1792Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: nebus-go-services-quota
+  namespace: nebus-go-services
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 128Mi
+    limits.memory: 192Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: nebus-ui-quota
+  namespace: nebus-ui
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 1792Mi
+    limits.memory: 2560Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: pf-vip-quota
+  namespace: pf-vip
+spec:
+  hard:
+    pods: "63"
+    requests.cpu: 65
+    limits.cpu: 125
+    requests.memory: 26Gi
+    limits.memory: 35Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: pf-vip-v9-quota
+  namespace: pf-vip-v9
+spec:
+  hard:
+    pods: "38"
+    requests.cpu: 4.5
+    limits.cpu: 9
+    requests.memory: 5Gi
+    limits.memory: 6656Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: platform-ui-dopo-quota
+  namespace: platform-ui-dopo
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 384Mi
+    limits.memory: 576Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: platform-ui-internationcredit-quota
+  namespace: platform-ui-internationcredit
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 384Mi
+    limits.memory: 576Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: platform-ui-kamkombank-quota
+  namespace: platform-ui-kamkombank
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 384Mi
+    limits.memory: 576Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: platform-ui-vi-quota
+  namespace: platform-ui-vi
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 832Mi
+    limits.memory: 1280Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: rabbit2panda-kkb-quota
+  namespace: rabbit2panda-kkb
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 192Mi
+    limits.memory: 256Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: report-service-quota
+  namespace: report-service
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 1280Mi
+    limits.memory: 1792Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: reports-service-baltcredit-quota
+  namespace: reports-service-baltcredit
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 8704Mi
+    limits.memory: 11776Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: rfm-vi-quota
+  namespace: rfm-vi
+spec:
+  hard:
+    pods: "24"
+    requests.cpu: 4
+    limits.cpu: 8
+    requests.memory: 5Gi
+    limits.memory: 6656Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: rfm-vip-quota
+  namespace: rfm-vip
+spec:
+  hard:
+    pods: "26"
+    requests.cpu: 4
+    limits.cpu: 8
+    requests.memory: 3840Mi
+    limits.memory: 5Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: stoplist-764p-kamkombank-quota
+  namespace: stoplist-764p-kamkombank
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 192Mi
+    limits.memory: 384Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: stoplist-bspb-quota
+  namespace: stoplist-bspb
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 128Mi
+    limits.memory: 192Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: stoplist-dopo-quota
+  namespace: stoplist-dopo
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 128Mi
+    limits.memory: 192Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: stoplist-internationcredit-quota
+  namespace: stoplist-internationcredit
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 256Mi
+    limits.memory: 384Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: stoplist-vi-quota
+  namespace: stoplist-vi
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 256Mi
+    limits.memory: 384Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: vi-auth-quota
+  namespace: vi-auth
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 1280Mi
+    limits.memory: 1536Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: vi-bpm-quota
+  namespace: vi-bpm
+spec:
+  hard:
+    pods: "9"
+    requests.cpu: 4.5
+    limits.cpu: 9
+    requests.memory: 10752Mi
+    limits.memory: 14Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: vi-bs2vi-quota
+  namespace: vi-bs2vi
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 1.5
+    limits.cpu: 3
+    requests.memory: 512Mi
+    limits.memory: 704Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: vi-kafka2kafka-quota
+  namespace: vi-kafka2kafka
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 192Mi
+    limits.memory: 384Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: vi-scoring-relay-quota
+  namespace: vi-scoring-relay
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 500m
+    limits.cpu: 1
+    requests.memory: 256Mi
+    limits.memory: 512Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: vi-ui-quota
+  namespace: vi-ui
+spec:
+  hard:
+    pods: "11"
+    requests.cpu: 1
+    limits.cpu: 2
+    requests.memory: 4608Mi
+    limits.memory: 6Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: vi-vi2bs-quota
+  namespace: vi-vi2bs
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 750m
+    limits.cpu: 1.5
+    requests.memory: 128Mi
+    limits.memory: 192Mi
+
+# ======== Наблюдаемость (3) ========
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: fluentd-system-quota
+  namespace: fluentd-system
+spec:
+  hard:
+    pods: "18"
+    requests.cpu: 5.5
+    limits.cpu: 11
+    requests.memory: 2Gi
+    limits.memory: 2816Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: monitoring-quota
+  namespace: monitoring
+spec:
+  hard:
+    pods: "21"
+    requests.cpu: 21
+    limits.cpu: 41
+    requests.memory: 3840Mi
+    limits.memory: 6Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: signoz-exporter-quota
+  namespace: signoz-exporter
+spec:
+  hard:
+    pods: "24"
+    requests.cpu: 28
+    limits.cpu: 60
+    requests.memory: 7680Mi
+    limits.memory: 10Gi
+
+# ======== Брокер (1) ========
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: rabbitmq-quota
+  namespace: rabbitmq
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 2.5
+    limits.cpu: 4.5
+    requests.memory: 1280Mi
+    limits.memory: 1792Mi
+
+# ======== Инфраструктура (6) ========
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: cms-agent-quota
+  namespace: cms-agent
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 192Mi
+    limits.memory: 192Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: ingress-nginx-quota
+  namespace: ingress-nginx
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 640Mi
+    limits.memory: 832Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: kube-flannel-quota
+  namespace: kube-flannel
+spec:
+  hard:
+    pods: "23"
+    requests.cpu: 8.5
+    limits.cpu: 17
+    requests.memory: 1536Mi
+    limits.memory: 2560Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: kube-system-quota
+  namespace: kube-system
+spec:
+  hard:
+    pods: "45"
+    requests.cpu: 17
+    limits.cpu: 33
+    requests.memory: 9Gi
+    limits.memory: 13Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: longhorn-system-quota
+  namespace: longhorn-system
+spec:
+  hard:
+    pods: "3"
+    requests.cpu: 500m
+    limits.cpu: 750m
+    requests.memory: 192Mi
+    limits.memory: 384Mi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: nfs-subdir-external-provisioner-quota
+  namespace: nfs-subdir-external-provisioner
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: 250m
+    limits.cpu: 500m
+    requests.memory: 128Mi
+    limits.memory: 192Mi
